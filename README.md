@@ -63,13 +63,13 @@ GOOS=windows GOARCH=amd64 go build -o amazingnetwork.exe
 1. Перейдите на вкладку **Releases** на GitHub.
 2. Скачайте бинарник для вашей ОС:
 
-   * Linux: `amazingnetwork`
-   * macOS: `amazingnetwork`
-   * Windows: `amazingnetwork.exe`
+   * Linux: `amazingnetwork-linux`
+   * macOS: `amazingnetwork-macos`
+   * Windows: `amazingnetwork-windows.exe`
 3. На Linux/macOS сделайте бинарник исполняемым и запустите:
 
 ```bash
-chmod +x amazingnetwork
+chmod +x amazingnetwork-linux/amazingnetwork-macos
 ./amazingnetwork
 ```
 
