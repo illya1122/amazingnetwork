@@ -70,13 +70,13 @@ GOOS=windows GOARCH=amd64 go build -o amazingnetwork.exe
 
 ```bash
 chmod +x amazingnetwork-linux
-./amazingnetwork
+./amazingnetwork-linux
 ```
 4. На Mac os сделайте бинарник исполняемым и запустите:
 
 ```bash
 chmod +x amazingnetwork-macos
-./amazingnetwork
+./amazingnetwork-macos
 ```
 
 Теперь программа готова к использованию сразу.
