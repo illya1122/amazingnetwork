@@ -87,9 +87,13 @@ chmod +x amazingnetwork-termux
 Mac os 
 
 ```bash
+# Скачуем бинарник
+curl -O https://raw.githubusercontent.com/illya1122/amazingnetwork/master/amazingnetwork-macos
+
+# Видаем права
 chmod +x amazingnetwork-macos
-cd amazingnetwork
-chmod +x amazingnetwork-macos
+
+# Запуск
 ./amazingnetwork-macos
 ```
 
