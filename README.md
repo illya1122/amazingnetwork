@@ -81,7 +81,7 @@ curl -O https://raw.githubusercontent.com/illya1122/amazingnetwork/master/amazin
 chmod +x amazingnetwork-termux
 
 # Запуск
-./amazingnetwork-linux-termux
+./amazingnetwork-termux
 ```
 
 Mac os 
