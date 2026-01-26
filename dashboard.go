@@ -29,7 +29,7 @@ func (d *DashboardData) renderDashboard() {
 	fmt.Println(color("3. "+t("router_ping"), "bold"))
 	routerTarget := d.RouterIP
 	if routerTarget == "" {
-		routerTarget = "Detecting..."
+		routerTarget = t("detecting") + "..."
 	}
 	d.renderPingGraph(t("router_ping"), routerTarget, d.RouterPingResults, d.RouterPingActive, "F5")
 
@@ -53,7 +53,7 @@ func (d *DashboardData) renderDashboard() {
 			fmt.Println(color("   "+t("scanning_in_progress"), "yellow"))
 			fmt.Println(color("   "+t("press_f2_rescan"), "dim"))
 		} else {
-			fmt.Println(color("   No devices found", "dim"))
+			fmt.Println(color("   "+t("no_devices_found"), "dim"))
 			fmt.Println(color("   "+t("press_f2_scan"), "yellow"))
 		}
 	} else {
@@ -62,7 +62,7 @@ func (d *DashboardData) renderDashboard() {
 
 		for i, device := range d.Devices {
 			if i >= 10 {
-				fmt.Printf("   ... and %d more\n", len(d.Devices)-10)
+				fmt.Printf("   ... and %d "+t("more")+"\n", len(d.Devices)-10)
 				break
 			}
 
@@ -85,7 +85,7 @@ func (d *DashboardData) renderDashboard() {
 
 			hostname := device.Hostname
 			if hostname == device.IP || hostname == "" {
-				hostname = "unknown"
+				hostname = t("unknown_device")
 			}
 
 			fmt.Printf("   %s %-15s ", icon, color(device.IP, "cyan"))
@@ -100,16 +100,16 @@ func (d *DashboardData) renderDashboard() {
 
 	fmt.Println()
 	fmt.Println(color("5. "+t("status"), "bold"))
-	fmt.Printf("   Internet Ping: %s", color(fmt.Sprintf("%v", d.PingActive), map[bool]string{true: "green", false: "red"}[d.PingActive]))
-	fmt.Printf("   Router Ping: %s", color(fmt.Sprintf("%v", d.RouterPingActive), map[bool]string{true: "green", false: "red"}[d.RouterPingActive]))
-	fmt.Printf("   Scan: %s", color(fmt.Sprintf("%v", d.ScanActive), map[bool]string{true: "green", false: "red"}[d.ScanActive]))
+	fmt.Printf("   "+t("internet_ping")+": %s", color(fmt.Sprintf("%v", d.PingActive), map[bool]string{true: "green", false: "red"}[d.PingActive]))
+	fmt.Printf("   "+t("router_ping")+": %s", color(fmt.Sprintf("%v", d.RouterPingActive), map[bool]string{true: "green", false: "red"}[d.RouterPingActive]))
+	fmt.Printf("   "+t("scan")+": %s", color(fmt.Sprintf("%v", d.ScanActive), map[bool]string{true: "green", false: "red"}[d.ScanActive]))
 	fmt.Println()
 
 	fmt.Println()
 	fmt.Println(color(strings.Repeat("─", 60), "dim"))
 	fmt.Println(color(t("controls")+":", "dim"))
-	fmt.Println(color("  F1: Refresh IP  F2: Rescan network  F3: Toggle Internet Ping  F5: Toggle Router Ping", "dim"))
-	fmt.Println(color("  R: Refresh all  P: Change ping target  ESC: Back to menu", "dim"))
+	fmt.Println(color("  F1: "+t("refresh_ip")+"  F2: "+t("rescan_network")+"  F3: "+t("toggle_internet_ping")+"  F5: "+t("toggle_router_ping"), "dim"))
+	fmt.Println(color("  R: "+t("refresh_all")+"  P: "+t("change_ping_target")+"  ESC: "+t("back_to_menu"), "dim"))
 	fmt.Println(color("  "+t("auto_refresh")+": every 2 seconds", "dim"))
 }
 
@@ -123,8 +123,8 @@ func (d *DashboardData) renderPingGraph(title, target string, results []float64,
 			if lastPing > 0 {
 				avg, min, max := getPingStats(results)
 
-				fmt.Printf("   Last: %.1f ms | Avg: %.1f ms\n", lastPing, avg)
-				fmt.Printf("   Min: %.1f ms | Max: %.1f ms\n", min, max)
+				fmt.Printf("   "+t("last_ping")+": %.1f ms | "+t("avg_ping")+": %.1f ms\n", lastPing, avg)
+				fmt.Printf("   "+t("min_ping")+": %.1f ms | "+t("max_ping")+": %.1f ms\n", min, max)
 				fmt.Printf("   "+t("samples")+": %d\n", len(results))
 
 				status := color("● "+t("online"), "green")

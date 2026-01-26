@@ -54,6 +54,57 @@ var translations = map[string]map[string]string{
 		"press_to_enable":      "Press",
 		"to_enable":            "to enable/disable",
 		"enter_new_target":     "Enter new ping target",
+
+		"select_interface":     "Select network interface",
+		"available_interfaces": "Available network interfaces:",
+		"no_interfaces_found":  "No network interfaces found",
+		"press_enter_to_exit":  "Press Enter to exit...",
+		"interface_options":    "Options:",
+		"select_by_number":     "Select interface by number",
+		"enter_interface_name": "Enter interface name",
+		"quit":                 "Quit",
+		"select":               "Select",
+		"invalid_number":       "Invalid number",
+		"interface_not_found":  "Interface not found",
+		"available":            "Available",
+
+		"controls":             "Controls",
+		"auto_refresh":         "Auto refresh",
+		"refresh_ip":           "Refresh IP",
+		"rescan_network":       "Rescan network",
+		"toggle_internet_ping": "Toggle Internet Ping",
+		"toggle_router_ping":   "Toggle Router Ping",
+		"refresh_all":          "Refresh all",
+		"change_ping_target":   "Change ping target",
+		"back_to_menu":         "Back to menu",
+
+		"status": "Status",
+
+		"network_diagnostics":   "Network Diagnostics",
+		"local_interface":       "Local Interface",
+		"no_network_connection": "No network connection",
+		"dns_resolution":        "DNS Resolution",
+		"internet_connectivity": "Internet Connectivity",
+		"host_connectivity":     "Host Connectivity",
+		"diagnostics_complete":  "Diagnostics complete",
+		"check_dns_settings":    "Check DNS settings",
+		"no_internet_detected":  "No internet connection detected",
+
+		"unknown_device": "unknown",
+
+		"failed":      "FAILED",
+		"ok":          "OK",
+		"reachable":   "REACHABLE",
+		"unreachable": "UNREACHABLE",
+		"no_response": "NO RESPONSE",
+
+		"choose_language": "Choose language / Оберіть мову / Выберите язык:",
+		"english":         "English",
+		"ukrainian":       "Українська (Ukrainian)",
+		"russian":         "Русский (Russian)",
+		"default_english": "Default: English",
+
+		"returned_to_interface": "Returned to interface selection",
 	},
 	"uk": {
 		"welcome":              "Ласкаво просимо до AmazingNetwork!",
@@ -102,6 +153,57 @@ var translations = map[string]map[string]string{
 		"press_to_enable":      "Натисніть",
 		"to_enable":            "щоб увімкнути/вимкнути",
 		"enter_new_target":     "Введіть нову ціль для пінгу",
+
+		"select_interface":     "Виберіть мережевий інтерфейс",
+		"available_interfaces": "Доступні мережеві інтерфейси:",
+		"no_interfaces_found":  "Мережеві інтерфейси не знайдені",
+		"press_enter_to_exit":  "Натисніть Enter для виходу...",
+		"interface_options":    "Опції:",
+		"select_by_number":     "Виберіть інтерфейс за номером",
+		"enter_interface_name": "Введіть назву інтерфейсу",
+		"quit":                 "Вийти",
+		"select":               "Вибрати",
+		"invalid_number":       "Неправильний номер",
+		"interface_not_found":  "Інтерфейс не знайдено",
+		"available":            "Доступні",
+
+		"controls":             "Керування",
+		"auto_refresh":         "Автооновлення",
+		"refresh_ip":           "Оновити IP",
+		"rescan_network":       "Пересканувати мережу",
+		"toggle_internet_ping": "Увімк/вимк пінг інтернету",
+		"toggle_router_ping":   "Увімк/вимк пінг роутера",
+		"refresh_all":          "Оновити все",
+		"change_ping_target":   "Змінити ціль пінгу",
+		"back_to_menu":         "Повернутися до меню",
+
+		"status": "Статус",
+
+		"network_diagnostics":   "Діагностика мережі",
+		"local_interface":       "Локальний інтерфейс",
+		"no_network_connection": "Немає підключення до мережі",
+		"dns_resolution":        "Розв'язання DNS",
+		"internet_connectivity": "Підключення до інтернету",
+		"host_connectivity":     "Доступність хостів",
+		"diagnostics_complete":  "Діагностика завершена",
+		"check_dns_settings":    "Перевірте налаштування DNS",
+		"no_internet_detected":  "Підключення до інтернету не виявлено",
+
+		"unknown_device": "невідомо",
+
+		"failed":      "ПОМИЛКА",
+		"ok":          "ОК",
+		"reachable":   "ДОСТУПНИЙ",
+		"unreachable": "НЕДОСТУПНИЙ",
+		"no_response": "НЕМАЄ ВІДПОВІДІ",
+
+		"choose_language": "Виберіть мову / Choose language / Выберите язык:",
+		"english":         "English",
+		"ukrainian":       "Українська",
+		"russian":         "Русский",
+		"default_english": "За замовчуванням: англійська",
+
+		"returned_to_interface": "Повернуто до вибору інтерфейсу",
 	},
 	"ru": {
 		"welcome":              "Добро пожаловать в AmazingNetwork!",
@@ -150,6 +252,57 @@ var translations = map[string]map[string]string{
 		"press_to_enable":      "Нажмите",
 		"to_enable":            "чтобы включить/отключить",
 		"enter_new_target":     "Введите новую цель для пинга",
+
+		"select_interface":     "Выберите сетевой интерфейс",
+		"available_interfaces": "Доступные сетевые интерфейсы:",
+		"no_interfaces_found":  "Сетевые интерфейсы не найдены",
+		"press_enter_to_exit":  "Нажмите Enter для выхода...",
+		"interface_options":    "Опции:",
+		"select_by_number":     "Выберите интерфейс по номеру",
+		"enter_interface_name": "Введите имя интерфейса",
+		"quit":                 "Выйти",
+		"select":               "Выбрать",
+		"invalid_number":       "Неверный номер",
+		"interface_not_found":  "Интерфейс не найден",
+		"available":            "Доступные",
+
+		"controls":             "Управление",
+		"auto_refresh":         "Автообновление",
+		"refresh_ip":           "Обновить IP",
+		"rescan_network":       "Пересканировать сеть",
+		"toggle_internet_ping": "Вкл/выкл пинг интернета",
+		"toggle_router_ping":   "Вкл/выкл пинг роутера",
+		"refresh_all":          "Обновить все",
+		"change_ping_target":   "Изменить цель пинга",
+		"back_to_menu":         "Вернуться в меню",
+
+		"status": "Статус",
+
+		"network_diagnostics":   "Диагностика сети",
+		"local_interface":       "Локальный интерфейс",
+		"no_network_connection": "Нет подключения к сети",
+		"dns_resolution":        "Разрешение DNS",
+		"internet_connectivity": "Подключение к интернету",
+		"host_connectivity":     "Доступность хостов",
+		"diagnostics_complete":  "Диагностика завершена",
+		"check_dns_settings":    "Проверьте настройки DNS",
+		"no_internet_detected":  "Подключение к интернету не обнаружено",
+
+		"unknown_device": "неизвестно",
+
+		"failed":      "ОШИБКА",
+		"ok":          "ОК",
+		"reachable":   "ДОСТУПЕН",
+		"unreachable": "НЕДОСТУПЕН",
+		"no_response": "НЕТ ОТВЕТА",
+
+		"choose_language": "Выберите язык / Choose language / Оберіть мову:",
+		"english":         "English",
+		"ukrainian":       "Українська",
+		"russian":         "Русский",
+		"default_english": "По умолчанию: английский",
+
+		"returned_to_interface": "Возврат к выбору интерфейса",
 	},
 }
 
@@ -188,10 +341,10 @@ func ChooseLanguageInteractive() error {
 	clearScreen()
 	showLogo()
 
-	fmt.Println("Choose language / Оберіть мову / Выберите язык:")
-	fmt.Println("1. English")
-	fmt.Println("2. Українська (Ukrainian)")
-	fmt.Println("3. Русский (Russian)")
+	fmt.Println(t("choose_language"))
+	fmt.Println("1. " + t("english"))
+	fmt.Println("2. " + t("ukrainian"))
+	fmt.Println("3. " + t("russian"))
 
 	line := promptInput("> ")
 
@@ -208,7 +361,7 @@ func ChooseLanguageInteractive() error {
 	default:
 		currentLang = "en"
 		config.Language = "en"
-		fmt.Println("Default: English")
+		fmt.Println(t("default_english"))
 	}
 
 	saveConfig()

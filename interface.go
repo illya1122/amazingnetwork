@@ -8,10 +8,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
-	"time"
-
-	"github.com/eiannone/keyboard"
 )
 
 type NetworkInterface struct {
@@ -25,246 +23,124 @@ type NetworkInterface struct {
 	Chipset string
 }
 
-func selectInterfaceWithArrows() string {
+func selectInterfaceManual() string {
 	clearScreen()
 	showLogo()
 
 	interfaces := getInterfacesWithDetails()
 	if len(interfaces) == 0 {
-		fmt.Println(color("    No active network interfaces found!", "red"))
-		fmt.Println(color("    Press any key to continue...", "dim"))
-		waitForKey()
-		return ""
+		fmt.Println(color(t("no_interfaces_found"), "red"))
+		fmt.Print(color(t("press_enter_to_exit"), "dim"))
+		var discard string
+		fmt.Scanln(&discard)
+		os.Exit(0)
 	}
 
-	var defaultInterface string
-	var workingInterfaces []NetworkInterface
-
+	var upInterfaces []NetworkInterface
+	var downInterfaces []NetworkInterface
 	for _, iface := range interfaces {
 		if iface.Status == "up" && iface.IP != "" {
-			workingInterfaces = append(workingInterfaces, iface)
-			if defaultInterface == "" {
-				defaultInterface = iface.Name
-			}
+			upInterfaces = append(upInterfaces, iface)
+		} else {
+			downInterfaces = append(downInterfaces, iface)
 		}
 	}
 
-	if defaultInterface != "" && len(workingInterfaces) == 1 {
-		return confirmAutoSelect(interfaces, workingInterfaces[0].Name, defaultInterface)
-	} else if defaultInterface != "" {
-		return manualInterfaceSelection(interfaces, defaultInterface)
-	} else {
-		return manualInterfaceSelection(interfaces, "")
-	}
-}
-
-func confirmAutoSelect(interfaces []NetworkInterface, iface string, defaultIf string) string {
-	clearScreen()
-	showLogo()
-
-	fmt.Println(color("Selected interface:", "bold"), color(iface, "green"))
-	fmt.Println()
-	fmt.Println(color("Press Enter to confirm and start dashboard, or press ESC to reselect.", "dim"))
+	fmt.Println(color(t("available_interfaces"), "cyan"))
 	fmt.Println()
 
-	if err := keyboard.Open(); err == nil {
-		keyEvents := make(chan keyboard.Key, 4)
-		go func() {
-			for {
-				_, k, err := keyboard.GetKey()
-				if err != nil {
-					time.Sleep(50 * time.Millisecond)
-					continue
-				}
-				keyEvents <- k
-			}
-		}()
+	allInterfaces := append(upInterfaces, downInterfaces...)
+	for i, iface := range allInterfaces {
+		statusIcon := "○"
+		iconColor := "red"
+		if iface.Status == "up" && iface.IP != "" {
+			statusIcon = "●"
+			iconColor = "green"
+		} else if iface.Status == "up" {
+			iconColor = "yellow"
+		}
 
-		timeout := time.After(2 * time.Second)
-		for {
-			select {
-			case k := <-keyEvents:
-				if k == keyboard.KeyEnter {
-					_ = keyboard.Close()
-					return iface
-				}
-				if k == keyboard.KeyEsc {
-					_ = keyboard.Close()
-					return manualInterfaceSelection(interfaces, defaultIf)
-				}
-				if k == keyboard.KeyCtrlC {
-					_ = keyboard.Close()
-					os.Exit(0)
-				}
-			case <-timeout:
-				_ = keyboard.Close()
-				return iface
+		fmt.Printf("  %s %d. %-8s  ",
+			color(statusIcon, iconColor),
+			i+1,
+			color(iface.Name, "white"))
+
+		if iface.IP != "" {
+			fmt.Printf("%s", color(iface.IP, "yellow"))
+			fmt.Printf("  (%s)", color(iface.Name, "dim"))
+		} else {
+			fmt.Printf("%s", color("no ip", "red"))
+			if iface.Type != "unknown" {
+				fmt.Printf("  %s", color(iface.Type, "dim"))
 			}
 		}
-	} else {
-		time.Sleep(2 * time.Second)
-		return iface
+		fmt.Println()
 	}
-}
+	fmt.Println()
 
-func manualInterfaceSelection(interfaces []NetworkInterface, defaultIf string) string {
-	if err := keyboard.Open(); err != nil {
-		if defaultIf != "" {
-			return defaultIf
-		}
-		if len(interfaces) > 0 {
-			return interfaces[0].Name
-		}
-		return ""
-	}
-	defer keyboard.Close()
+	fmt.Println(color(t("interface_options"), "cyan"))
+	fmt.Printf("%s", color("  [1-"+strconv.Itoa(len(allInterfaces))+"] ", "dim"))
+	fmt.Println(color(t("select_by_number"), "dim"))
+	fmt.Println(color("  [name] ", "dim") + color(t("enter_interface_name"), "dim"))
+	fmt.Println(color("  [q]    ", "dim") + color(t("quit"), "dim"))
+	fmt.Println()
 
-	selected := 0
-
-	if defaultIf != "" {
-		for i, iface := range interfaces {
-			if iface.Name == defaultIf {
-				selected = i
-				break
-			}
-		}
-	}
+	reader := bufio.NewReader(os.Stdin)
 
 	for {
-		clearScreen()
-		showLogo()
-
-		fmt.Println(color("[!] Checking for conflicting processes...", "yellow"))
-		checkConflictingProcesses()
-
-		fmt.Println()
-		fmt.Println(color("    Interface    IP                Working", "cyan"))
-		fmt.Println(color("-----------------------------------------------------------", "cyan"))
-
-		for i, iface := range interfaces {
-			statusIcon := color("✓", "green")
-			if iface.Status != "up" {
-				statusIcon = color("✗", "red")
-			}
-
-			workingStr := "Not working"
-			if iface.Status == "up" {
-				if iface.IP != "" {
-					workingStr = "Working"
-				} else {
-					workingStr = "No IP"
-				}
-			}
-
-			if i == selected {
-				fmt.Printf("▶ %s %d. %-12s %-16s %s ◀\n",
-					statusIcon,
-					i+1,
-					color(iface.Name, "green"),
-					color(iface.IP, "yellow"),
-					color(workingStr, "green"))
-			} else {
-				fmt.Printf("  %s %d. %-12s %-16s %s\n",
-					statusIcon,
-					i+1,
-					color(iface.Name, "white"),
-					color(iface.IP, "yellow"),
-					color(workingStr, "cyan"))
-			}
-		}
-
-		fmt.Println()
-		if defaultIf != "" {
-			fmt.Println(color("Press Enter to select, arrows to navigate, 'a' for auto-select", "dim"))
-		} else {
-			fmt.Println(color("Press Enter to select, arrows to navigate", "dim"))
-		}
-		fmt.Println(color("ESC to exit, 1-9 for quick selection", "dim"))
-
-		char, key, err := keyboard.GetKey()
+		fmt.Print(color(t("select")+": ", "cyan"))
+		input, err := reader.ReadString('\n')
 		if err != nil {
-			break
+			if err.Error() == "EOF" {
+				os.Exit(0)
+			}
+			fmt.Println(color("Ошибка ввода: "+err.Error(), "red"))
+			continue
 		}
 
-		switch key {
-		case keyboard.KeyArrowUp:
-			if selected > 0 {
-				selected--
-			} else {
-				selected = len(interfaces) - 1
-			}
-		case keyboard.KeyArrowDown:
-			if selected < len(interfaces)-1 {
-				selected++
-			} else {
-				selected = 0
-			}
-		case keyboard.KeyEnter:
-			return interfaces[selected].Name
-		case keyboard.KeyEsc:
-			return ""
-		case keyboard.KeyCtrlC:
-			clearScreen()
+		input = strings.TrimSpace(input)
+
+		if input == "" {
+			continue
+		}
+
+		lc := strings.ToLower(input)
+		if lc == "q" || lc == "quit" || lc == "exit" {
 			os.Exit(0)
 		}
 
-		switch char {
-		case 'a', 'A':
-			if defaultIf != "" {
-				return defaultIf
+		if num, err := strconv.Atoi(input); err == nil {
+			if num < 1 || num > len(allInterfaces) {
+				fmt.Println(color(t("invalid_number"), "red"))
+				continue
 			}
-		case '1', '2', '3', '4', '5', '6', '7', '8', '9':
-			digit := int(char - '0')
-			if digit >= 1 && digit <= len(interfaces) {
-				return interfaces[digit-1].Name
-			}
-		case 'q', 'Q':
-			return ""
+			selectedIface := allInterfaces[num-1].Name
+			fmt.Println(color("Выбран интерфейс: "+selectedIface, "green"))
+			return selectedIface
 		}
+
+		for _, iface := range allInterfaces {
+			if iface.Name == input || strings.EqualFold(iface.Name, input) {
+				fmt.Println(color("Выбран интерфейс: "+iface.Name, "green"))
+				return iface.Name
+			}
+		}
+
+		fmt.Println(color(t("interface_not_found"), "red"))
+		fmt.Print(color(t("available")+": ", "dim"))
+		var names []string
+		for _, iface := range allInterfaces {
+			names = append(names, iface.Name)
+		}
+		fmt.Println(strings.Join(names, ", "))
+		fmt.Println()
 	}
-
-	return ""
-}
-
-func waitForKey() {
-	bufio.NewReader(os.Stdin).ReadBytes('\n')
 }
 
 func getInterfacesWithDetails() []NetworkInterface {
 	var ifaces []NetworkInterface
 
-	if runtime.GOOS == "linux" {
-		netIfs, _ := net.Interfaces()
-		for _, ni := range netIfs {
-			name := ni.Name
-			if name == "lo" {
-				continue
-			}
-
-			itype := "unknown"
-			if _, err := os.Stat(filepath.Join("/sys/class/net", name, "wireless")); err == nil {
-				itype = "wifi"
-			} else if _, err := os.Stat(filepath.Join("/proc/net/wireless")); err == nil {
-				itype = "wifi"
-			}
-
-			status := readOperState(name)
-			ip := getIfaceIPv4(name)
-			mac := ni.HardwareAddr.String()
-			phy, driver, chipset := getLinuxInterfaceDetails(name)
-
-			ifaces = append(ifaces, NetworkInterface{
-				Name:    name,
-				Type:    itype,
-				Status:  status,
-				IP:      ip,
-				MAC:     mac,
-				PHY:     phy,
-				Driver:  driver,
-				Chipset: chipset,
-			})
-		}
-	} else if runtime.GOOS == "darwin" {
+	if runtime.GOOS == "darwin" {
 		cmd := exec.Command("networksetup", "-listallhardwareports")
 		out, err := cmd.Output()
 		if err == nil {
@@ -301,7 +177,10 @@ func getInterfacesWithDetails() []NetworkInterface {
 				}
 			}
 		}
-	} else if runtime.GOOS == "windows" {
+		return ifaces
+	}
+
+	if runtime.GOOS == "windows" {
 		cmd := exec.Command("ipconfig", "/all")
 		out, err := cmd.Output()
 		if err == nil {
@@ -375,9 +254,300 @@ func getInterfacesWithDetails() []NetworkInterface {
 				ifaces = append(ifaces, currentIface)
 			}
 		}
+		return ifaces
+	}
+
+	netIfs, err := net.Interfaces()
+	if err == nil {
+		for _, ni := range netIfs {
+			name := ni.Name
+			if name == "lo" {
+				continue
+			}
+			iface := buildIfaceFromName(name, ni.HardwareAddr.String())
+			ifaces = append(ifaces, iface)
+		}
+		if len(ifaces) > 0 {
+			return ifaces
+		}
+	} else {
+		fmt.Fprintln(os.Stderr, "warning: net.Interfaces error:", err)
+	}
+
+	if names, err := readIfacesFromProcNetDev(); err == nil && len(names) > 0 {
+		for _, name := range names {
+			if name == "lo" {
+				continue
+			}
+			iface := buildIfaceFromName(name, "")
+			ifaces = append(ifaces, iface)
+		}
+		if len(ifaces) > 0 {
+			return ifaces
+		}
+	} else {
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "warning: reading /proc/net/dev failed:", err)
+		}
+	}
+
+	if ifacesFromCmd := getInterfacesFromCommands(); len(ifacesFromCmd) > 0 {
+		for _, iface := range ifacesFromCmd {
+			ifaces = append(ifaces, iface)
+		}
+		return ifaces
 	}
 
 	return ifaces
+}
+
+func buildIfaceFromName(name, mac string) NetworkInterface {
+	itype := "unknown"
+	if isIfaceInProcWireless(name) {
+		itype = "wifi"
+	}
+	status := readOperState(name)
+	ip := getIfaceIPv4(name)
+	if mac == "" {
+		mac = getIfaceMAC(name)
+	}
+	phy, driver, chipset := getLinuxInterfaceDetails(name)
+	return NetworkInterface{
+		Name:    name,
+		Type:    itype,
+		Status:  status,
+		IP:      ip,
+		MAC:     mac,
+		PHY:     phy,
+		Driver:  driver,
+		Chipset: chipset,
+	}
+}
+
+func getIfaceMAC(iface string) string {
+	if out, err := exec.Command("ip", "link", "show", "dev", iface).Output(); err == nil {
+		for _, line := range strings.Split(string(out), "\n") {
+			line = strings.TrimSpace(line)
+			if strings.Contains(line, "link/ether") {
+				parts := strings.Fields(line)
+				for i, p := range parts {
+					if p == "link/ether" && i+1 < len(parts) {
+						return parts[i+1]
+					}
+				}
+			}
+		}
+	}
+	if b, err := os.ReadFile(filepath.Join("/sys/class/net", iface, "address")); err == nil {
+		return strings.TrimSpace(string(b))
+	}
+	return ""
+}
+
+func getIfaceIPv4(iface string) string {
+	if ni, err := net.InterfaceByName(iface); err == nil {
+		if addrs, err := ni.Addrs(); err == nil {
+			for _, a := range addrs {
+				if ipnet, ok := a.(*net.IPNet); ok {
+					if ip := ipnet.IP; ip != nil && ip.To4() != nil && !ip.IsLoopback() {
+						return ip.String()
+					}
+				}
+			}
+		}
+	}
+
+	if out, err := exec.Command("ip", "addr", "show", "dev", iface).Output(); err == nil {
+		for _, line := range strings.Split(string(out), "\n") {
+			line = strings.TrimSpace(line)
+			if strings.HasPrefix(line, "inet ") {
+				parts := strings.Fields(line)
+				if len(parts) >= 2 {
+					ipCidr := parts[1]
+					ip := strings.Split(ipCidr, "/")[0]
+					if ip != "127.0.0.1" {
+						return ip
+					}
+				}
+			}
+		}
+	}
+
+	if out, err := exec.Command("ifconfig", iface).Output(); err == nil {
+		lines := strings.Split(string(out), "\n")
+		var currentIface string
+
+		for _, line := range lines {
+			line = strings.TrimSpace(line)
+			if parts := strings.Fields(line); len(parts) > 0 && strings.HasSuffix(parts[0], ":") {
+				currentIface = strings.TrimSuffix(parts[0], ":")
+			}
+
+			if currentIface == iface {
+				if strings.Contains(line, "inet addr:") {
+					parts := strings.Split(line, "inet addr:")
+					if len(parts) >= 2 {
+						ip := strings.Fields(parts[1])[0]
+						if ip != "127.0.0.1" {
+							return ip
+						}
+					}
+				}
+				if strings.HasPrefix(line, "inet ") {
+					parts := strings.Fields(line)
+					if len(parts) >= 2 {
+						ip := parts[1]
+						if ip != "127.0.0.1" {
+							return ip
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if ip := getIPFromGlobalCommandOutput(iface); ip != "" {
+		return ip
+	}
+
+	return ""
+}
+
+func getIPFromGlobalCommandOutput(targetIface string) string {
+	cmd := exec.Command("ip", "-4", "-o", "addr", "show")
+	out, err := cmd.Output()
+	if err != nil {
+		out, _ = exec.Command("ifconfig").Output()
+		lines := strings.Split(string(out), "\n")
+		var currentIface string
+		for _, line := range lines {
+			if parts := strings.Fields(line); len(parts) > 0 && strings.HasSuffix(parts[0], ":") {
+				currentIface = strings.TrimSuffix(parts[0], ":")
+			}
+			if currentIface == targetIface && strings.Contains(line, "inet ") {
+				parts := strings.Fields(line)
+				if len(parts) > 1 {
+					ip := parts[1]
+					if ip != "127.0.0.1" {
+						return ip
+					}
+				}
+			}
+		}
+	} else {
+		lines := strings.Split(string(out), "\n")
+		for _, line := range lines {
+			parts := strings.Fields(line)
+			if len(parts) >= 4 {
+				iface := parts[1]
+				if iface == targetIface {
+					addr := strings.Split(parts[3], "/")[0]
+					if addr != "127.0.0.1" {
+						return addr
+					}
+				}
+			}
+		}
+	}
+	return ""
+}
+
+func getInterfacesFromCommands() []NetworkInterface {
+	var ifaces []NetworkInterface
+	seen := make(map[string]bool)
+
+	cmd := exec.Command("ip", "-4", "-o", "addr", "show")
+	out, err := cmd.Output()
+	if err == nil {
+		lines := strings.Split(string(out), "\n")
+		for _, line := range lines {
+			parts := strings.Fields(line)
+			if len(parts) >= 4 {
+				iface := parts[1]
+				if iface == "" || iface == "lo" || seen[iface] {
+					continue
+				}
+				seen[iface] = true
+				addr := strings.Split(parts[3], "/")[0]
+				if addr != "127.0.0.1" {
+					ifaces = append(ifaces, buildIfaceFromName(iface, ""))
+				}
+			}
+		}
+		if len(ifaces) > 0 {
+			return ifaces
+		}
+	}
+
+	out, _ = exec.Command("ifconfig").Output()
+	lines := strings.Split(string(out), "\n")
+	var currentIface string
+
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		if parts := strings.Fields(line); len(parts) > 0 && strings.HasSuffix(parts[0], ":") {
+			currentIface = strings.TrimSuffix(parts[0], ":")
+			if currentIface == "lo" || seen[currentIface] {
+				continue
+			}
+			seen[currentIface] = true
+		}
+
+		if currentIface != "" && currentIface != "lo" && !seen[currentIface+"_processed"] {
+			if strings.Contains(line, "inet ") {
+				parts := strings.Fields(line)
+				if len(parts) > 1 {
+					ip := parts[1]
+					if ip != "127.0.0.1" && ip != "" {
+						ip = strings.Split(ip, "/")[0]
+						iface := buildIfaceFromName(currentIface, "")
+						iface.IP = ip
+						ifaces = append(ifaces, iface)
+						seen[currentIface+"_processed"] = true
+					}
+				}
+			}
+		}
+	}
+
+	return ifaces
+}
+
+func readIfacesFromProcNetDev() ([]string, error) {
+	data, err := os.ReadFile("/proc/net/dev")
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	lines := strings.Split(string(data), "\n")
+	for _, l := range lines {
+		l = strings.TrimSpace(l)
+		if l == "" || strings.HasPrefix(l, "Inter-") || strings.HasPrefix(l, "face") {
+			continue
+		}
+		if idx := strings.Index(l, ":"); idx != -1 {
+			name := strings.TrimSpace(l[:idx])
+			if name != "" {
+				names = append(names, name)
+			}
+		}
+	}
+	return names, nil
+}
+
+func isIfaceInProcWireless(iface string) bool {
+	data, err := os.ReadFile("/proc/net/wireless")
+	if err != nil {
+		return false
+	}
+	lines := strings.Split(string(data), "\n")
+	for _, l := range lines {
+		l = strings.TrimSpace(l)
+		if strings.HasPrefix(l, iface+":") {
+			return true
+		}
+	}
+	return false
 }
 
 func readOperState(iface string) string {
@@ -391,25 +561,6 @@ func readOperState(iface string) string {
 		return "up"
 	}
 	return "down"
-}
-
-func getIfaceIPv4(iface string) string {
-	ni, err := net.InterfaceByName(iface)
-	if err != nil {
-		return ""
-	}
-	addrs, err := ni.Addrs()
-	if err != nil {
-		return ""
-	}
-	for _, a := range addrs {
-		if ipnet, ok := a.(*net.IPNet); ok {
-			if ipnet.IP.To4() != nil && !ipnet.IP.IsLoopback() {
-				return ipnet.IP.String()
-			}
-		}
-	}
-	return ""
 }
 
 func getLinuxInterfaceDetails(iface string) (string, string, string) {
@@ -486,7 +637,8 @@ func getDarwinInterfaceStatus(iface string) (string, string) {
 	if strings.Contains(output, "status: active") || strings.Contains(output, "UP") {
 		status = "up"
 	}
-	for _, line := range strings.Split(output, "\n") {
+	lines := strings.Split(output, "\n")
+	for _, line := range lines {
 		line = strings.TrimSpace(line)
 		if strings.HasPrefix(line, "inet ") && !strings.Contains(line, "127.0.0.1") {
 			parts := strings.Fields(line)
@@ -533,36 +685,4 @@ func getDarwinInterfaceDetails(iface string) (string, string) {
 		}
 	}
 	return driver, chipset
-}
-
-func checkConflictingProcesses() {
-	if runtime.GOOS != "linux" {
-		return
-	}
-	conflicting := []string{"NetworkManager", "wpa_supplicant", "avahi-daemon", "dhclient"}
-	cmd := exec.Command("ps", "aux")
-	out, err := cmd.Output()
-	if err != nil {
-		return
-	}
-	lines := strings.Split(string(out), "\n")
-
-	found := false
-	for _, line := range lines {
-		for _, proc := range conflicting {
-			if strings.Contains(line, proc) && !strings.Contains(line, "grep") {
-				parts := strings.Fields(line)
-				pid := "?"
-				if len(parts) >= 2 {
-					pid = parts[1]
-				}
-				fmt.Printf("%s %s (PID %s)\n", color("[!]", "red"), color(proc+":", "yellow"), color(pid, "cyan"))
-				found = true
-			}
-		}
-	}
-
-	if found {
-		fmt.Println(color("[!] If you have problems: kill -9 PID or restart tool", "yellow"))
-	}
 }

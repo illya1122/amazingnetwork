@@ -7,27 +7,27 @@ import (
 )
 
 func testNetworkConnection() {
-	fmt.Println(color("\n=== NETWORK DIAGNOSTICS ===", "cyan"))
+	fmt.Println(color("\n=== "+t("network_diagnostics")+" ===", "cyan"))
 
-	fmt.Println(color("\n1. Local Interface:", "bold"))
+	fmt.Println(color("\n1. "+t("local_interface")+":", "bold"))
 	iface := getInternalIP("")
 	if iface != "Unknown" {
-		fmt.Printf("   IP Address: %s\n", color(iface, "green"))
-		fmt.Printf("   Network: %s\n", color(getNetworkRange(iface), "cyan"))
+		fmt.Printf("   "+t("ip_address")+": %s\n", color(iface, "green"))
+		fmt.Printf("   "+t("network")+": %s\n", color(getNetworkRange(iface), "cyan"))
 	} else {
-		fmt.Println(color("   No network connection", "red"))
+		fmt.Println(color("   "+t("no_network_connection"), "red"))
 	}
 
-	fmt.Println(color("\n2. DNS Resolution:", "bold"))
+	fmt.Println(color("\n2. "+t("dns_resolution")+":", "bold"))
 	testDNS()
 
-	fmt.Println(color("\n3. Internet Connectivity:", "bold"))
+	fmt.Println(color("\n3. "+t("internet_connectivity")+":", "bold"))
 	testInternet()
 
-	fmt.Println(color("\n4. Host Connectivity:", "bold"))
+	fmt.Println(color("\n4. "+t("host_connectivity")+":", "bold"))
 	testVariousHosts()
 
-	fmt.Println(color("\n=== DIAGNOSTICS COMPLETE ===", "cyan"))
+	fmt.Println(color("\n=== "+t("diagnostics_complete")+" ===", "cyan"))
 	time.Sleep(3 * time.Second)
 }
 
@@ -42,19 +42,19 @@ func testDNS() {
 	for _, host := range hosts {
 		addrs, err := net.LookupHost(host)
 		if err != nil {
-			fmt.Printf("   %s: %s\n", host, color("FAILED", "red"))
+			fmt.Printf("   %s: %s\n", host, color(t("failed"), "red"))
 			allGood = false
 		} else {
 			fmt.Printf("   %s: %s (%s)\n",
 				host,
-				color("OK", "green"),
+				color(t("ok"), "green"),
 				color(addrs[0], "dim"))
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
 
 	if !allGood {
-		fmt.Println(color("   Suggestion: Check DNS settings", "yellow"))
+		fmt.Println(color("   "+t("check_dns_settings"), "yellow"))
 	}
 }
 
@@ -81,19 +81,19 @@ func testInternet() {
 			fmt.Printf("   %s via %s: %s\n",
 				test.host,
 				test.desc,
-				color("REACHABLE", "green"))
+				color(t("reachable"), "green"))
 			reachable = true
 		} else {
 			fmt.Printf("   %s via %s: %s\n",
 				test.host,
 				test.desc,
-				color("UNREACHABLE", "dim"))
+				color(t("unreachable"), "dim"))
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
 
 	if !reachable {
-		fmt.Println(color("   No internet connection detected", "red"))
+		fmt.Println(color("   "+t("no_internet_detected"), "red"))
 	}
 }
 
@@ -104,8 +104,8 @@ func testVariousHosts() {
 	}{
 		{"8.8.8.8", "Google DNS"},
 		{"1.1.1.1", "Cloudflare DNS"},
-		{"192.168.1.1", "Local router"},
-		{"localhost", "Local machine"},
+		{"192.168.1.1", t("local_router")},
+		{"localhost", t("local_machine")},
 	}
 
 	for _, host := range hosts {
@@ -119,7 +119,7 @@ func testVariousHosts() {
 			fmt.Printf("   %s (%s): %s\n",
 				host.addr,
 				color(host.desc, "cyan"),
-				color("NO RESPONSE", "red"))
+				color(t("no_response"), "red"))
 		}
 		time.Sleep(500 * time.Millisecond)
 	}
