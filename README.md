@@ -48,9 +48,8 @@ go build -o amazingnetwork
 Linux (x86-64)
 
 ```bash
-# Клонируем репозиторий
-git clone https://github.com/illya1122/amazingnetwork.git
-cd amazingnetwork
+# Скачуем бинарник
+curl -O https://raw.githubusercontent.com/illya1122/amazingnetwork/master/amazingnetwork-linux
 
 # Видаем права
 chmod +x amazingnetwork-linux
@@ -62,15 +61,27 @@ chmod +x amazingnetwork-linux
 Linux aarch64
 
 ```bash
-# Клонируем репозиторий
-git clone https://github.com/illya1122/amazingnetwork.git
-cd amazingnetwork
+# Скачуем бинарник
+curl -O https://raw.githubusercontent.com/illya1122/amazingnetwork/master/amazingnetwork-linux-aarch64
 
 # Видаем права
 chmod +x amazingnetwork-linux-aarch64
 
 # Запуск
 ./amazingnetwork-linux-aarch64
+```
+
+Termux
+
+```bash
+# Скачуем бинарник
+curl -O https://raw.githubusercontent.com/illya1122/amazingnetwork/master/amazingnetwork-termux
+
+# Видаем права
+chmod +x amazingnetwork-termux
+
+# Запуск
+./amazingnetwork-linux-termux
 ```
 
 Mac os 
