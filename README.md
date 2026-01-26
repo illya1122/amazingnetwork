@@ -32,7 +32,7 @@ go build -o amazingnetwork
 ./amazingnetwork
 ````
 
-> ⚠️ На Linux/macOS, если используется raw ICMP, может понадобиться запуск с правами администратора:
+> На Linux/macOS, если используется raw ICMP, может понадобиться запуск с правами администратора:
 >
 > ```bash
 > sudo ./amazingnetwork
@@ -40,41 +40,44 @@ go build -o amazingnetwork
 
 ---
 
-### Windows
-
-```powershell
-# Клонируем репозиторий
-git clone https://github.com/illya1122/amazingnetwork.git
-cd amazingnetwork
-
-# Сборка под Windows
-GOOS=windows GOARCH=amd64 go build -o amazingnetwork.exe
-
-# Запуск
-.\amazingnetwork.exe
-```
-
----
 
 ### Готовые бинарники (не требуется сборка)
 
 Если не хочется собирать проект вручную:
 
-1. Перейдите на вкладку **Releases** на GitHub.
-2. Скачайте бинарник для вашей ОС:
-
-   * Linux: `amazingnetwork-linux`
-   * macOS: `amazingnetwork-macos`
-   * Windows: `amazingnetwork-windows.exe`
-3. На Linux сделайте бинарник исполняемым и запустите:
+Linux (x86-64)
 
 ```bash
+# Клонируем репозиторий
+git clone https://github.com/illya1122/amazingnetwork.git
+cd amazingnetwork
+
+# Видаем права
 chmod +x amazingnetwork-linux
+
+№ Запуск
 ./amazingnetwork-linux
 ```
-4. На Mac os сделайте бинарник исполняемым и запустите:
+
+Linux aarch64
 
 ```bash
+# Клонируем репозиторий
+git clone https://github.com/illya1122/amazingnetwork.git
+cd amazingnetwork
+
+# Видаем права
+chmod +x amazingnetwork-linux-aarch64
+
+№ Запуск
+./amazingnetwork-linux-aarch64
+```
+
+Mac os 
+
+```bash
+chmod +x amazingnetwork-macos
+cd amazingnetwork
 chmod +x amazingnetwork-macos
 ./amazingnetwork-macos
 ```
