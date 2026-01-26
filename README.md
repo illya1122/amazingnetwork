@@ -55,7 +55,7 @@ cd amazingnetwork
 # Видаем права
 chmod +x amazingnetwork-linux
 
-№ Запуск
+# Запуск
 ./amazingnetwork-linux
 ```
 
@@ -69,7 +69,7 @@ cd amazingnetwork
 # Видаем права
 chmod +x amazingnetwork-linux-aarch64
 
-№ Запуск
+# Запуск
 ./amazingnetwork-linux-aarch64
 ```
 
