@@ -49,7 +49,7 @@ Linux (x86-64)
 
 ```bash
 # Скачуем бинарник
-curl -O https://raw.githubusercontent.com/illya1122/amazingnetwork/master/amazingnetwork-linux
+curl -LO https://github.com/illya1122/amazingnetwork/releases/download/v6.0/amazingnetwork-linux
 
 # Видаем права
 chmod +x amazingnetwork-linux
@@ -62,7 +62,7 @@ Linux aarch64
 
 ```bash
 # Скачуем бинарник
-curl -O https://raw.githubusercontent.com/illya1122/amazingnetwork/master/amazingnetwork-linux-aarch64
+curl -LO https://github.com/illya1122/amazingnetwork/releases/download/v6.0/amazingnetwork-linux-aarch64
 
 # Видаем права
 chmod +x amazingnetwork-linux-aarch64
@@ -75,7 +75,7 @@ Termux
 
 ```bash
 # Скачуем бинарник
-curl -O https://raw.githubusercontent.com/illya1122/amazingnetwork/master/amazingnetwork-termux
+curl -LO https://github.com/illya1122/amazingnetwork/releases/download/v6.0/amazingnetwork-termux
 
 # Видаем права
 chmod +x amazingnetwork-termux
@@ -88,7 +88,7 @@ Mac os
 
 ```bash
 # Скачуем бинарник
-curl -O https://raw.githubusercontent.com/illya1122/amazingnetwork/master/amazingnetwork-macos
+curl -LO https://github.com/illya1122/amazingnetwork/releases/download/v6.0/amazingnetwork-macos
 
 # Видаем права
 chmod +x amazingnetwork-macos
